@@ -3,9 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Milaukee Shooter Noscopr</title>
+  <title>GIF Wall + Audio</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
@@ -39,29 +44,33 @@
       background: rgba(255, 0, 0, 0.15);
     }
 
-    #gif-screen {
+    /* Full-screen tiled GIF wall */
+    #gif-wall {
       display: none;
       width: 100vw;
       height: 100vh;
-      object-fit: contain;
+      background-repeat: repeat;
+      background-size: 250px auto; /* Change 250px to make tiles bigger or smaller */
+      background-position: center;
     }
   </style>
 </head>
 <body>
-
   <button id="start-btn" type="button">Click to watch a satisfying noscope</button>
 
-  <!-- Keep src empty here so the GIF does NOT auto-play -->
-  <img id="gif-screen" src="" alt="" />
+  <!-- Empty div that turns into a repeating GIF wall when triggered -->
+  <div id="gif-wall"></div>
+
   <audio id="bg-audio" src="audio.mp3" preload="auto" loop playsinline></audio>
 
   <script>
     const startBtn = document.getElementById("start-btn");
-    const gif = document.getElementById("gif-screen");
+    const gifWall = document.getElementById("gif-wall");
     const audio = document.getElementById("bg-audio");
-    
+
     // Put your exact GIF filename or Raw GitHub URL here:
-    const GIF_URL = "mlg.gif"; 
+    const GIF_URL = "Mlg.gif";
+
     let started = false;
 
     function startAll() {
@@ -71,9 +80,9 @@
       // Hide the start button
       startBtn.style.display = "none";
 
-      // Load and show the GIF only when triggered
-      gif.src = GIF_URL;
-      gif.style.display = "block";
+      // Load and tile the GIF across the entire screen
+      gifWall.style.backgroundImage = `url("${GIF_URL}")`;
+      gifWall.style.display = "block";
 
       // Play audio
       audio.volume = 1.0;
