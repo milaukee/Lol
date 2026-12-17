@@ -3,48 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GIF Wall + Audio</title>
+  <title>Millauke 360 Noscope</title>
   <style>
     html, body {
       margin: 0;
       width: 100%;
       height: 100%;
       background-color: #000;
-      background-image: url("bg.gif");
       background-repeat: repeat;
       background-size: 240px 240px;
       overflow: hidden;
       cursor: pointer;
     }
+
+    /* This class gets added on click to reveal and start the GIF */
+    body.active {
+      background-image: url("backgriund.gif");
+      cursor: default;
+    }
   </style>
 </head>
 <body>
-  <audio id="bg-audio" src="audio.mp3" autoplay loop playsinline></audio>
+  <audio id="bg-audio" src="audio.mp3" loop playsinline></audio>
 
   <script>
     const audio = document.getElementById("bg-audio");
 
-    function forcePlay() {
+    function startExperience() {
+      // Reveal the GIF
+      document.body.classList.add("active");
+
+      // Play the audio
       if (audio.paused) {
         audio.play().catch(() => {});
       }
+
+      // Clean up listeners after the first interaction
+      ["click", "touchstart", "pointerdown", "keydown"].forEach((event) => {
+        document.removeEventListener(event, startExperience);
+      });
     }
 
-    // Try immediately on load
-    forcePlay();
-
-    // Keep listening on every click, tap, or key press until it plays
+    // Wait for a click, tap, or key press to start everything
     ["click", "touchstart", "pointerdown", "keydown"].forEach((event) => {
-      document.addEventListener(event, forcePlay, { passive: true });
+      document.addEventListener(event, startExperience, { passive: true });
     });
-
-    // Clean up listeners once audio is confirmed playing
-    audio.addEventListener("playing", () => {
-      ["click", "touchstart", "pointerdown", "keydown"].forEach((event) => {
-        document.removeEventListener(event, forcePlay);
-      });
-      document.body.style.cursor = "default";
-    }, { once: true });
   </script>
 </body>
 </html>
