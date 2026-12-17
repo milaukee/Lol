@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Milaukee Shooter Noscoped</title>
+  <title>GIF Wall + Audio</title>
   <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      margin: 0;
       width: 100%;
       height: 100%;
       background-color: #000;
@@ -14,49 +14,80 @@
       cursor: pointer;
     }
 
-    /* This class gets added on click to start the GIF */
-    body.playing {
-      background-image: url("mlg.gif");
-      background-repeat: repeat;
-      background-size: 240px 240px;
-      cursor: default;
-    }
-
-    #overlay {
+    #start-btn {
       position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-family: sans-serif;
-      font-size: 24px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      border: 3px solid red;
+      border-radius: 10px;
+      padding: 20px 36px;
+      color: red;
+      font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-weight: bold;
+      font-size: clamp(24px, 5vw, 52px);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+      cursor: pointer;
+      z-index: 10;
       user-select: none;
     }
 
-    body.playing #overlay {
+    #start-btn:hover {
+      background: rgba(255, 0, 0, 0.15);
+    }
+
+    #gif-screen {
       display: none;
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
     }
   </style>
 </head>
 <body>
-  <div id="overlay">Click anywhere to start</div>
-  <audio id="bg-audio" src="audio.mp3" loop playsinline preload="auto"></audio>
+
+  <button id="start-btn" type="button">Click to watch a satisfying noscope</button>
+
+  <!-- Keep src empty here so the GIF does NOT auto-play -->
+  <img id="gif-screen" src="" alt="" />
+  <audio id="bg-audio" src="audio.mp3" preload="auto" loop playsinline></audio>
 
   <script>
+    const startBtn = document.getElementById("start-btn");
+    const gif = document.getElementById("gif-screen");
     const audio = document.getElementById("bg-audio");
+    
+    // Put your exact GIF filename or Raw GitHub URL here:
+    const GIF_URL = "Mlg.gif"; 
+    let started = false;
 
-    function startExperience() {
-      // 1. Add the class that loads and starts the GIF from frame 1
-      document.body.classList.add("playing");
+    function startAll() {
+      if (started) return;
+      started = true;
 
-      // 2. Play the audio at the exact same moment
-      audio.play().catch((err) => console.error("Playback failed:", err));
+      // Hide the start button
+      startBtn.style.display = "none";
+
+      // Load and show the GIF only when triggered
+      gif.src = GIF_URL;
+      gif.style.display = "block";
+
+      // Play audio
+      audio.volume = 1.0;
+      audio.play().catch((err) => {
+        console.error("Audio failed to play:", err);
+      });
+
+      document.body.style.cursor = "default";
     }
 
-    // Trigger once on the first click, tap, or keypress
-    ["click", "touchstart", "keydown"].forEach((event) => {
-      document.addEventListener(event, startExperience, { once: true });
+    // Trigger on button click, screen click/tap, or any keyboard button press
+    startBtn.addEventListener("click", startAll, { once: true });
+    ["click", "touchend", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, startAll, { once: true });
     });
   </script>
 </body>
