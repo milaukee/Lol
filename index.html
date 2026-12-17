@@ -10,41 +10,54 @@
       width: 100%;
       height: 100%;
       background-color: #000;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    /* This class gets added on click to start the GIF */
+    body.playing {
       background-image: url("mlg.gif");
       background-repeat: repeat;
       background-size: 240px 240px;
-      overflow: hidden;
-      cursor: pointer;
+      cursor: default;
+    }
+
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: sans-serif;
+      font-size: 24px;
+      user-select: none;
+    }
+
+    body.playing #overlay {
+      display: none;
     }
   </style>
 </head>
 <body>
-  <audio id="bg-audio" src="audio.mp3" autoplay loop playsinline></audio>
+  <div id="overlay">Click anywhere to start</div>
+  <audio id="bg-audio" src="audio.mp3" loop playsinline preload="auto"></audio>
 
   <script>
     const audio = document.getElementById("bg-audio");
 
-    function forcePlay() {
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      }
+    function startExperience() {
+      // 1. Add the class that loads and starts the GIF from frame 1
+      document.body.classList.add("playing");
+
+      // 2. Play the audio at the exact same moment
+      audio.play().catch((err) => console.error("Playback failed:", err));
     }
 
-    // Try immediately on load
-    forcePlay();
-
-    // Keep listening on every click, tap, or key press until it plays
-    ["click", "touchstart", "pointerdown", "keydown"].forEach((event) => {
-      document.addEventListener(event, forcePlay, { passive: true });
+    // Trigger once on the first click, tap, or keypress
+    ["click", "touchstart", "keydown"].forEach((event) => {
+      document.addEventListener(event, startExperience, { once: true });
     });
-
-    // Clean up listeners once audio is confirmed playing
-    audio.addEventListener("playing", () => {
-      ["click", "touchstart", "pointerdown", "keydown"].forEach((event) => {
-        document.removeEventListener(event, forcePlay);
-      });
-      document.body.style.cursor = "default";
-    }, { once: true });
   </script>
 </body>
 </html>
