@@ -3,51 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Millauke 360 Noscope</title>
+  <title>Millaukee 360 Noscope</title>
   <style>
-    html, body {
+    * {
+      box-sizing: border-box;
       margin: 0;
+      padding: 0;
+    }
+
+    html, body {
       width: 100%;
       height: 100%;
       background-color: #000;
-      background-repeat: repeat;
-      background-size: 240px 240px;
       overflow: hidden;
       cursor: pointer;
     }
 
-    /* This class gets added on click to reveal and start the GIF */
-    body.active {
-      background-image: url("backgriund.gif");
-      cursor: default;
+    #gif-screen {
+      display: none; /* Hidden until clicked */
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain; /* Keeps full GIF visible without cropping */
     }
   </style>
 </head>
 <body>
+
+  <img id="gif-screen" src="mlg.gif" alt="" />
   <audio id="bg-audio" src="audio.mp3" loop playsinline></audio>
 
   <script>
+    const gif = document.getElementById("gif-screen");
     const audio = document.getElementById("bg-audio");
+    let started = false;
 
-    function startExperience() {
-      // Reveal the GIF
-      document.body.classList.add("active");
+    function startAll() {
+      if (started) return;
+      started = true;
 
-      // Play the audio
-      if (audio.paused) {
-        audio.play().catch(() => {});
-      }
+      // Show and restart the GIF from frame 1
+      gif.style.display = "block";
+      gif.src = gif.src; 
 
-      // Clean up listeners after the first interaction
-      ["click", "touchstart", "pointerdown", "keydown"].forEach((event) => {
-        document.removeEventListener(event, startExperience);
-      });
+      // Play audio
+      audio.play().catch((err) => console.log("Audio blocked:", err));
+
+      // Reset cursor
+      document.body.style.cursor = "default";
     }
 
-    // Wait for a click, tap, or key press to start everything
-    ["click", "touchstart", "pointerdown", "keydown"].forEach((event) => {
-      document.addEventListener(event, startExperience, { passive: true });
-    });
+    window.addEventListener("pointerdown", startAll);
+    window.addEventListener("keydown", startAll);
   </script>
 </body>
 </html>
